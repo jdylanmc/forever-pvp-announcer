@@ -116,11 +116,18 @@ end
 
 local function PersonalKill(attacker, target)
     A.stats.partyEvents = A.stats.partyEvents + 1
+    A.Diagnostic("personal-ingress", { credit = A.db.options.credit })
     attacker, target = A.Read(attacker), A.Read(target)
-    if not PlayerGUID(target) or type(attacker) ~= "string" then return end
+    if not PlayerGUID(target) or type(attacker) ~= "string" then
+        A.Diagnostic("personal-rejected", { reason = "unreadable-or-nonplayer" })
+        return
+    end
     local me = A.Call("UnitGUID", UnitGUID, "player")
     local pet = A.Call("UnitGUID", UnitGUID, "pet")
-    if attacker ~= me and (not pet or attacker ~= pet) then return end
+    if attacker ~= me and (not pet or attacker ~= pet) then
+        A.Diagnostic("personal-rejected", { reason = "not-player-or-pet" })
+        return
+    end
     local info = A.Observe("target")
     if not info or info.guid ~= target then info = Victim(target) end
     A.stats.personal = A.stats.personal + 1
@@ -129,12 +136,19 @@ local function PersonalKill(attacker, target)
     elseif info.difficulty == "grey" then
         -- No-honor ganks have no honorable-kill event. They never enter the shared-credit chain.
         A.Announce(A.engine:Kill(info, GetTime(), Context(), false))
+    else
+        A.Diagnostic("personal-rejected", { reason = "shared-mode-nongrey" })
     end
 end
 
 local function SharedKill(unit)
     A.stats.sharedEvents = A.stats.sharedEvents + 1
-    if A.db.options.credit ~= "shared" then return end
+    A.Diagnostic("shared-ingress", { credit = A.db.options.credit, chain = A.db.session.chain,
+        lastKill = A.db.session.lastKill })
+    if A.db.options.credit ~= "shared" then
+        A.Diagnostic("shared-rejected", { reason = "personal-mode" })
+        return
+    end
     unit = A.Read(unit)
     local info
     if type(unit) == "string" and unit ~= "player" then
@@ -143,6 +157,7 @@ local function SharedKill(unit)
         if guid and guid == player then
             info = nil
         elseif A.Call("UnitIsFriend", UnitIsFriend, "player", unit) == true then
+            A.Diagnostic("shared-rejected", { reason = "friendly-unit" })
             return
         elseif A.Call("UnitIsDeadOrGhost", UnitIsDeadOrGhost, unit) == true then
             info = A.Observe(unit)
@@ -154,6 +169,7 @@ local function SharedKill(unit)
         A.WarnOnce("victim", "Shared credit has no readable victim; skipping race, level and revenge for it.")
     end
     A.stats.shared = A.stats.shared + 1
+    A.Diagnostic("shared-victim", { known = info ~= nil })
     A.Announce(A.engine:Kill(info, GetTime(), Context()))
 end
 
@@ -228,6 +244,8 @@ local function MatchResult()
 end
 
 local function World(initial, reload)
+    A.Diagnostic("world", { initial = initial, reload = reload, chain = A.db.session.chain,
+        lastKill = A.db.session.lastKill })
     if initial then
         A.db.session = A.NewSession()
         A.engine = A.NewEngine(A.db.options, A.db.session)
@@ -324,14 +342,18 @@ local function Initialize()
         end
     end
     A.InitSoundboard()
+    A.InitDiagnostics()
     A.engine = A.NewEngine(options, A.db.session)
+    A.Diagnostic("initialize", { chain = A.db.session.chain, lastKill = A.db.session.lastKill })
     A.BuildSettings()
+    A.BuildDiagnosticsUI()
     SLASH_FOREVERPVPANNOUNCER1 = "/fpva"
     SlashCmdList.FOREVERPVPANNOUNCER = function(command)
         command = command:match("^%s*(.-)%s*$")
         if command == "status" then Status()
         elseif command == "probe" then Probe()
         elseif command == "stop" then A.StopAudio()
+        elseif command == "report" then A.CaptureReport()
         elseif command == "test" then
             A.Announce({ { key = "multikill", count = 2 } })
         else A.OpenSettings() end

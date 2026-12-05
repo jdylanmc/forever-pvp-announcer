@@ -13,7 +13,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $media 'double.mp3'))) {
 }
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 $files = @('ForeverPvPAnnouncer.toc', 'Rules.lua', 'MediaCatalog.lua', 'Audio.lua', 'Soundboard.lua',
-    'Changelog.lua', 'Settings.lua', 'Main.lua', 'icon.png', 'LICENSE', 'MEDIA-NOTICE.md', 'CHANGELOG.md')
+    'Changelog.lua', 'Diagnostics.lua', 'Settings.lua', 'Main.lua', 'icon.png', 'LICENSE', 'MEDIA-NOTICE.md', 'CHANGELOG.md')
 $audio = @(Get-ChildItem -LiteralPath $media -File | Where-Object { $_.Extension -in @('.mp3', '.ogg') })
 $expected = @($files) + @($audio | ForEach-Object { 'Media\' + $_.Name })
 foreach ($staged in Get-ChildItem -LiteralPath $target -File -Recurse) {

@@ -31,6 +31,8 @@ class ReleaseTest(unittest.TestCase):
             self.assertFalse(stale.exists())
             self.assertEqual((ROOT / "ForeverPvPAnnouncer.toc").read_bytes(), original_toc)
             with zipfile.ZipFile(ROOT / "dist" / "ForeverPvPAnnouncer-0.0.0-alpha.0.zip") as archive:
+                self.assertIn("ForeverPvPAnnouncer/Diagnostics.lua", archive.namelist())
+                self.assertIn(b"Diagnostics.lua", archive.read("ForeverPvPAnnouncer/ForeverPvPAnnouncer.toc"))
                 self.assertNotIn(f"ForeverPvPAnnouncer/Media/{stale.name}", archive.namelist())
                 for name in archive.namelist():
                     if name.endswith("/"):
