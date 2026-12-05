@@ -115,6 +115,42 @@ Then `/reload`. This project does not install itself or alter other addons.
 | `/fpva probe` | Report readable target race ID, level, difficulty, class, and group membership. No names/GUIDs are printed. Group membership does not identify a shared enemy roster or prove a wipe. |
 | `/fpva status` | Show credit mode, context, map ID and diagnostic counters. |
 | `/fpva stop` | Stop current and queued voices. |
+| `/fpva report` | Freeze recent addon activity/state immediately; describe the issue in a separate window, then Save report or Cancel. Macro-compatible. |
+
+### Tester diagnostics (planned v0.1.1 increment)
+
+Put `/fpva report` in a macro and press it immediately after an unexpected line.
+The capture is frozen **before** you type. Repeating the command keeps the pending
+capture; Save report stores it, Cancel/Escape/closing discards it. Empty
+descriptions are allowed. The newest 20 saved reports survive `/reload` and logout;
+the oldest is automatically evicted. As with other addon settings, the client
+writes saved variables on normal logout/reload, not immediately to disk.
+
+Open Options and press **Export diagnostics**. No saved reports produces a clear
+chat message. For long exports, copy **every page in order** with Ctrl+A/Ctrl+C
+into a plain-text email; Previous/Next page never discard report text. Pages are
+at most 12,000 bytes, split only between UTF-8 characters. Review descriptions
+before sharing. The addon sends nothing and creates no external files.
+
+The self-contained export has a five-line header followed by JSON Lines schema
+version 1: one report per line, oldest first, with `schema`, `description` and
+`capture`. Capture includes addon/client version/build, Unix `capturedAt` (0 if
+unavailable), client `uptime`, settings and per-event assignment counts, session
+chain/last-kill timing, bundled sound assignments, diagnostic counters, and the most recent 80 addon
+ingress/decision/playback records. History keys `001` onward preserve event order;
+`sequence`, `at` (client uptime) and `eventsSeen` expose overwritten history.
+Map-specific assignments are counted together. No player names/GUIDs, chat,
+arbitrary combat payloads, custom sound paths, or secret/restricted values are
+collected. Selected bundled voices are identified; custom voices say `custom`.
+Rule inputs and outcomes help distinguish duplicate ingress,
+persisted chain state and audio decisions; no kill-rule fix is included.
+
+Descriptions over 2,000 bytes and reports over 48,000 bytes are rejected with
+feedback, never silently truncated. Bounds are internal, with no new settings.
+Rolling history is memory-only and starts fresh each load; saved reports are
+separate immutable text. Export contains at most 20 reports. Offline UI tests
+cover simulated combat invocation; live client layout, combat/taint behavior and
+real first-credit reproduction still need tester validation.
 
 101 MP3 files provide 90 unique sounds. Legacy aliases remain for compatibility
 but are hidden from the board. The build tool hashes recordings to generate the

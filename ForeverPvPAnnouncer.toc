@@ -12,5 +12,6 @@ MediaCatalog.lua
 Audio.lua
 Soundboard.lua
 Changelog.lua
+Diagnostics.lua
 Settings.lua
 Main.lua

@@ -16,7 +16,7 @@ class AnnouncerTest(unittest.TestCase):
         self.lua.execute("addon = {}")
         if saved is not None:
             self.lua.globals().ForeverPvPAnnouncerDB = self.lua.table_from(saved, recursive=True)
-        for name in ("Rules.lua", "MediaCatalog.lua", "Audio.lua", "Soundboard.lua", "Changelog.lua", "Settings.lua", "Main.lua"):
+        for name in ("Rules.lua", "MediaCatalog.lua", "Audio.lua", "Soundboard.lua", "Changelog.lua", "Diagnostics.lua", "Settings.lua", "Main.lua"):
             load = self.lua.eval("function(code) return assert(loadstring(code)) end")
             load((ROOT / name).read_text())("ForeverPvPAnnouncer", self.lua.globals().addon)
         self.run_lua('mock.event("ADDON_LOADED", "ForeverPvPAnnouncer")')

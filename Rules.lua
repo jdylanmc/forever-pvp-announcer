@@ -57,6 +57,9 @@ function A.NewEngine(options, session)
         victim = victim or {}
         local previous = self.session.lastKill
         local chainAllowed = countChain ~= false and A.Allowed(self.options, "multikill", context)
+        A.Diagnostic("kill-input", { previous = previous, chain = self.session.chain,
+            interval = self.options.interval, context = context, accepted = chainAllowed,
+            known = victim.guid ~= nil, raceID = victim.raceID, difficulty = victim.difficulty })
         if chainAllowed then
             self.session.chain = previous and now >= previous
                 and now - previous <= self.options.interval and self.session.chain + 1 or 1
@@ -64,6 +67,7 @@ function A.NewEngine(options, session)
         elseif countChain ~= false then
             self.session.chain, self.session.lastKill = 0, nil
         end
+        A.Diagnostic("kill-chain", { chain = self.session.chain, lastKill = self.session.lastKill })
 
         local revenge = victim.guid and self.session.revenge[victim.guid]
         if revenge then self.session.revenge[victim.guid] = nil end

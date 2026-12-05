@@ -104,6 +104,8 @@ local function Drain()
     if timer or #queue == 0 then return end
     local item = table.remove(queue, 1)
     local voice = A.SelectVoice(item)
+    A.Diagnostic("voice-selection", { outcome = item.key, count = item.count, accepted = voice ~= nil,
+        voice = A.DiagnosticVoice(voice) })
     if not voice then Drain(); return end
     local path = A.VoicePath(voice)
     if not path then
@@ -112,6 +114,7 @@ local function Drain()
         return
     end
     local played, handle = A.Call("PlaySoundFile", PlaySoundFile, path, A.db.options.channel)
+    A.Diagnostic("playback", { outcome = item.key, count = item.count, played = played == true })
     if not played then
         A.Log("Could not play " .. path .. ". Check the file, channel volume, and /reload.")
         Drain()
@@ -132,7 +135,10 @@ local function Drain()
 end
 
 function A.Announce(items)
+    if #items == 0 then A.Diagnostic("decision", { reason = "no-announcement" }) end
     for _, item in ipairs(items) do
+        A.Diagnostic("decision", { outcome = item.key, count = item.count, queued = #queue,
+            accepted = #queue < 20 })
         if #queue >= 20 then
             A.WarnOnce("queue", "Voice queue full; dropping new announcements until it drains.")
             break

@@ -99,7 +99,10 @@ function Frame:GetChecked() return self.checked end
 function Frame:SetScript(name, fn) self.scripts[name] = fn end
 function Frame:RegisterEvent(name) self[name] = true end
 function Frame:UnregisterEvent(name) self[name] = nil end
-function Frame:Hide() self.hidden = true end
+function Frame:Hide()
+    self.hidden = true
+    if self.scripts.OnHide then self.scripts.OnHide(self) end
+end
 function Frame:Show()
     self.hidden = false
     if self.scripts.OnShow then self.scripts.OnShow(self) end
@@ -114,7 +117,15 @@ function Frame:RegisterForDrag() end
 function Frame:StartMoving() end
 function Frame:StopMovingOrSizing() end
 function Frame:SetScrollChild(child) self.scrollChild = child end
+function Frame:GetVerticalScroll() return self.verticalScroll or 0 end
+function Frame:SetVerticalScroll(offset) self.verticalScroll = offset end
+function Frame:GetHeight() return self.height or (self.size and self.size[2]) or 240 end
 function Frame:SetAutoFocus() end
+function Frame:SetFrameStrata() end
+function Frame:SetMultiLine() end
+function Frame:SetFontObject() end
+function Frame:SetFocus() self.focused = true end
+function Frame:HighlightText() self.highlighted = true end
 function Frame:SetMaxLetters() end
 function Frame:ClearFocus()
     if self.scripts.OnEditFocusLost then self.scripts.OnEditFocusLost(self) end

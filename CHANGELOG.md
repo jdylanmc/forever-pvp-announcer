@@ -6,6 +6,12 @@ Release tags use `vMAJOR.MINOR.PATCH`, optionally followed by `-alpha.N`,
 
 ## Unreleased
 
+### Added
+
+- Tester reports: `/fpva report` freezes recent activity and state before you
+  describe an issue; save the newest 20 across reloads and copy diagnostics from
+  Options for manual email.
+
 ### Removed
 
 - Temporary sound-removal checkboxes, marked-only filter, and review text.
