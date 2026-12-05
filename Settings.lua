@@ -52,7 +52,7 @@ function A.BuildSettings()
     frame:Hide()
     A.settings = frame
     local options = A.db.options
-    local rows, searchText, markedOnly, expanded = {}, "", false, false
+    local rows, searchText, expanded = {}, "", false
     local Refresh
 
     local header = CreateFrame("Frame", nil, frame)
@@ -64,7 +64,7 @@ function A.BuildSettings()
     end
     frame:SetScript("OnSizeChanged", FitHeader)
     Label(header, "PvP Soundboard", 16, -16, 480, "GameFontNormalLarge")
-    Label(header, "One event per sound. Multiple sounds on an event rotate. Remove later only flags a clip.", 16, -42)
+    Label(header, "One event per sound. Multiple sounds on an event rotate.", 16, -42)
     local summary = Label(header, "", 16, -63)
     Button(header, "Stop audio", 510, -12, 120, A.StopAudio)
     Label(header, "Search", 16, -96, 55)
@@ -75,10 +75,6 @@ function A.BuildSettings()
     end)
     local advancedButton = Button(header, "Advanced", 380, -89, 145, function()
         expanded = not expanded
-        Refresh()
-    end)
-    Check(header, "Marked only", 545, -89, function() return markedOnly end, function(value)
-        markedOnly = value
         Refresh()
     end)
 
@@ -219,23 +215,19 @@ function A.BuildSettings()
                 end
             end)
         end)
-        row.mark = Check(row, "Remove later", 640, 0, function() return options.removalMarks[voice] == true end,
-            function(on) A.MarkSound(voice, on); Refresh() end)
         rows[voice] = row
         return row
     end
 
     Refresh = function()
-        local assigned, unused, marked = {}, {}, 0
+        local assigned, unused = {}, {}
         local ranks = {}
         for index, event in ipairs(A.SoundEvents()) do ranks[event.id] = index end
         for _, row in pairs(rows) do row:Hide() end
         for _, voice in ipairs(A.AllSounds()) do
             local eventID = options.assignments[voice]
-            local isMarked = options.removalMarks[voice] == true
-            if isMarked then marked = marked + 1 end
             local searchIn = (A.SoundLabel(voice) .. " " .. EventLabel(eventID)):lower()
-            if (not markedOnly or isMarked) and searchIn:find(searchText, 1, true) then
+            if searchIn:find(searchText, 1, true) then
                 local list = eventID and assigned or unused
                 list[#list + 1] = voice
             end
@@ -247,8 +239,7 @@ function A.BuildSettings()
         end)
         local count = 0
         for _ in pairs(options.assignments) do count = count + 1 end
-        summary:SetText(count .. " assigned / " .. (#A.AllSounds() - count) .. " unused / " .. marked
-            .. " marked for later removal")
+        summary:SetText(count .. " assigned / " .. (#A.AllSounds() - count) .. " unused")
         advancedButton:SetText(expanded and "Hide advanced" or "Advanced")
         local y = 0
         assignedHeader:ClearAllPoints()
@@ -260,7 +251,6 @@ function A.BuildSettings()
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", 0, y)
             row.assignment:SetText(EventLabel(options.assignments[voice]))
-            row.mark:SetChecked(options.removalMarks[voice] == true)
             row:Show()
             y = y - 34
         end
