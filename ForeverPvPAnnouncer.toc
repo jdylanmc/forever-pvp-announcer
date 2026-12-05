@@ -3,7 +3,7 @@
 ## ExcludeLoadGameType: standard, classic
 ## Title: Forever PvP Announcer (Experimental)
 ## Notes: Experimental PvP voice rules and race-detection diagnostics.
-## Version: 0.0.0-experimental
+## Version: 0.1.0-beta.1
 ## Author: jdylanmc
 ## SavedVariablesPerCharacter: ForeverPvPAnnouncerDB
 

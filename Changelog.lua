@@ -2,11 +2,13 @@ local _, A = ...
 A.CHANGELOG = [==[
 # Changelog
 
-Notable changes follow Keep a Changelog 1.1.0. No public release has been made.
+Notable changes follow Keep a Changelog 1.1.0.
 Release tags use `vMAJOR.MINOR.PATCH`, optionally followed by `-alpha.N`,
 `-beta.N`, or `-rc.N`.
 
 ## Unreleased
+
+## [0.1.0-beta.1] - 2026-12-04
 
 ### Added
 
@@ -17,6 +19,11 @@ Release tags use `vMAJOR.MINOR.PATCH`, optionally followed by `-alpha.N`,
 - Changelog inside Options and automated tests, packaging, and tag-triggered
   CurseForge release preparation with a read-only configuration check.
 - Fantasy announcer microphone project icon.
+
+### Changed
+
+- Multikill windows now support up to 300 seconds (5 minutes) for testing.
+  The default remains 2 seconds.
 
 ### Removed
 

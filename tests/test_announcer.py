@@ -349,6 +349,31 @@ class AnnouncerTest(unittest.TestCase):
             assert(addon.engine:Kill({ difficulty = "grey" }, 3, "world")[1].key == "gank")
         """)
 
+    def test_five_minute_window_survives_reload_and_respects_boundary(self):
+        self.run_lua("""
+            addon.OpenSettings()
+            mock.find("Button", "Advanced"):Click()
+            local interval = mock.find("EditBox", "2")
+            interval:SetText("300")
+            interval:ClearFocus()
+            assert(addon.db.options.interval == 300)
+            interval:SetText("301")
+            interval:ClearFocus()
+            assert(addon.db.options.interval == 300 and interval:GetText() == "300")
+        """)
+        saved = self.saved_state()
+        self.start_runtime(saved)
+        self.run_lua("""
+            assert(addon.db.options.interval == 300)
+            local e = addon.engine
+            assert(#e:Kill({}, 0, "world") == 0)
+            assert(e:Kill({}, 300, "world")[1].count == 2)
+            assert(#e:Kill({}, 600.01, "world") == 0)
+        """)
+        saved["options"]["interval"] = 301
+        self.start_runtime(saved)
+        self.run_lua("assert(addon.db.options.interval == 2)")
+
     def test_stop_cancels_pending_audio(self):
         self.run_lua("""
             addon.Announce({ { key = "gank" }, { key = "revenge" } })

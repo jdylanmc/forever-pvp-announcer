@@ -142,8 +142,8 @@ function A.BuildSettings()
     Label(advanced, "Multikill window (seconds)", 8, -80, 200)
     Edit(advanced, 225, -73, 80, function() return options.interval end, function(text)
         local value = tonumber(text)
-        if not value or value < 0.1 or value > 10 then
-            A.Log("Multikill window must be between 0.1 and 10 seconds.")
+        if not value or value < 0.1 or value > 300 then
+            A.Log("Multikill window must be between 0.1 and 300 seconds.")
             return false
         end
         options.interval = value

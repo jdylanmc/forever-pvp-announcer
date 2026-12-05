@@ -289,7 +289,7 @@ local function Initialize()
     if options.credit ~= "personal" and options.credit ~= "shared" then
         A.Log("Reset invalid kill-credit mode."); options.credit = "personal"
     end
-    if options.interval < 0.1 or options.interval > 10 or options.interval ~= options.interval then
+    if options.interval < 0.1 or options.interval > 300 or options.interval ~= options.interval then
         A.Log("Reset invalid multikill window."); options.interval = 2
     end
     if options.channel ~= "Dialog" and options.channel ~= "Master" then

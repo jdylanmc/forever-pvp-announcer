@@ -1,8 +1,9 @@
 # Forever PvP Announcer - experimental
 
 Standalone World of Warcraft: Forever addon prototype. Source is on
-[GitHub](https://github.com/jdylanmc/forever-pvp-announcer); no public release
-has been made. Target interface: `16001`. The operator confirmed
+[GitHub](https://github.com/jdylanmc/forever-pvp-announcer); beta downloads are under
+[Releases](https://github.com/jdylanmc/forever-pvp-announcer/releases).
+Target interface: `16001`. The operator confirmed
 supplied-voice playback and an Undead personal-kill announcement in game. Broader
 kill/death and victory coverage still needs testing.
 
@@ -11,7 +12,7 @@ kill/death and victory coverage still needs testing.
 | Rule | Behavior |
 | --- | --- |
 | Gank | Your/pet's killing blow on an enemy the client marks trivial/grey. Not proof of a zero honor award. |
-| Multikill | Second credited kill announces double; every later kill within 2 seconds of the previous kill escalates. Configurable 0.1-10 seconds. |
+| Multikill | Second credited kill announces double; every later kill within the configured window of the previous kill escalates. Default 2 seconds; configurable 0.1-300 seconds (5 minutes for testing). |
 | Giant slayer | Kill an enemy at least 5 levels above you, or shown as skull (`UnitLevel == -1`). |
 | Revenge | First credited kill of a player who killed you this session. Re-arms when they kill you again. Logout resets; UI reload preserves. |
 | Battleground entry | Actual transition into a battleground. Optional voice per map ID. No repeat on UI reload or initial login inside a battleground. |
@@ -219,7 +220,8 @@ Primary references:
 
 GitHub Actions tests and packages main-branch changes. Version tags trigger
 CurseForge upload after tests, release-note validation, and configuration checks.
-No release tag or CurseForge upload has been made. Grudgekeeper remains unchanged.
+CurseForge files require moderation approval before App availability.
+Grudgekeeper remains unchanged.
 Enemy-party wipes remain unimplemented: readable group membership alone cannot
 establish that all members of one enemy party were eliminated.
 
