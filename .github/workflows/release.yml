@@ -1,0 +1,63 @@
+name: Release to CurseForge
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Validate tag and release notes
+        id: release
+        run: python tools/release.py prepare "$env:RELEASE_TAG"
+      - name: Regenerate catalogs
+        shell: pwsh
+        run: |
+          ./tools/Build-MediaCatalog.ps1
+          ./tools/Build-Changelog.ps1
+          git diff --exit-code -- MediaCatalog.lua Changelog.lua
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: python -m unittest discover -s tests -v
+      - name: Package tagged version
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: ./tools/Package.ps1 -Version $env:RELEASE_VERSION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ForeverPvPAnnouncer-${{ steps.release.outputs.version }}
+          path: dist/ForeverPvPAnnouncer-${{ steps.release.outputs.version }}.zip
+          if-no-files-found: error
+      - name: Upload to CurseForge
+        env:
+          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+          CF_GAME_VERSION_IDS: ${{ vars.CF_GAME_VERSION_IDS }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python tools/release.py upload "$env:RELEASE_TAG"
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          PRERELEASE: ${{ steps.release.outputs.prerelease }}
+        run: |
+          $args = @('release', 'create', $env:RELEASE_TAG,
+            "dist/ForeverPvPAnnouncer-$env:RELEASE_VERSION.zip",
+            '--verify-tag', '--title', "Forever PvP Announcer $env:RELEASE_VERSION",
+            '--notes-file', 'dist/release-notes.md')
+          if ($env:PRERELEASE -eq 'true') { $args += '--prerelease' }
+          gh @args
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

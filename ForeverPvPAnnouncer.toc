@@ -1,0 +1,16 @@
+## Interface: 16001
+## AllowLoadGameType: forever
+## ExcludeLoadGameType: standard, classic
+## Title: Forever PvP Announcer (Experimental)
+## Notes: Experimental PvP voice rules and race-detection diagnostics.
+## Version: 0.0.0-experimental
+## Author: jdylanmc
+## SavedVariablesPerCharacter: ForeverPvPAnnouncerDB
+
+Rules.lua
+MediaCatalog.lua
+Audio.lua
+Soundboard.lua
+Changelog.lua
+Settings.lua
+Main.lua
