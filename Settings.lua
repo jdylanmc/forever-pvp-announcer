@@ -55,21 +55,29 @@ function A.BuildSettings()
     local rows, searchText, markedOnly, expanded = {}, "", false, false
     local Refresh
 
-    Label(frame, "PvP Soundboard", 16, -16, 600, "GameFontNormalLarge")
-    Label(frame, "One event per sound. Multiple sounds on an event rotate. Remove later only flags a clip.", 16, -42)
-    local summary = Label(frame, "", 16, -63)
-    Button(frame, "Stop audio", 640, -12, 120, A.StopAudio)
-    Label(frame, "Search", 16, -96, 55)
-    local search = Edit(frame, 80, -89, 280, function() return searchText end, function() return true end)
+    local header = CreateFrame("Frame", nil, frame)
+    header:SetSize(800, 125)
+    header:SetPoint("TOPLEFT", 0, 0)
+    local function FitHeader()
+        local width = frame:GetWidth()
+        if width > 0 then header:SetScale(math.min(1, width / 800)) end
+    end
+    frame:SetScript("OnSizeChanged", FitHeader)
+    Label(header, "PvP Soundboard", 16, -16, 480, "GameFontNormalLarge")
+    Label(header, "One event per sound. Multiple sounds on an event rotate. Remove later only flags a clip.", 16, -42)
+    local summary = Label(header, "", 16, -63)
+    Button(header, "Stop audio", 510, -12, 120, A.StopAudio)
+    Label(header, "Search", 16, -96, 55)
+    local search = Edit(header, 80, -89, 280, function() return searchText end, function() return true end)
     search:SetScript("OnTextChanged", function(self)
         searchText = self:GetText():lower()
         if Refresh then Refresh() end
     end)
-    local advancedButton = Button(frame, "Advanced", 380, -89, 145, function()
+    local advancedButton = Button(header, "Advanced", 380, -89, 145, function()
         expanded = not expanded
         Refresh()
     end)
-    Check(frame, "Marked only", 545, -89, function() return markedOnly end, function(value)
+    Check(header, "Marked only", 545, -89, function() return markedOnly end, function(value)
         markedOnly = value
         Refresh()
     end)
@@ -103,7 +111,7 @@ function A.BuildSettings()
     scroll:SetScript("OnSizeChanged", FitContent)
     scroll:SetScript("OnShow", FitContent)
     local changesButton
-    changesButton = Button(frame, "Changes", 640, -48, 120, function()
+    changesButton = Button(header, "Changes", 640, -12, 120, function()
         if changes:IsShown() then
             changes:Hide()
             scroll:Show()
@@ -281,7 +289,7 @@ function A.BuildSettings()
         for _, voice in ipairs(unused) do Place(voice) end
         content:SetSize(780, -y + 20)
     end
-    frame:SetScript("OnShow", Refresh)
+    frame:SetScript("OnShow", function() FitHeader(); Refresh() end)
     Refresh()
     if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
         local category = Settings.RegisterCanvasLayoutCategory(frame, frame.name)

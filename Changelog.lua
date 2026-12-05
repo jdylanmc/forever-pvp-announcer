@@ -8,6 +8,11 @@ Release tags use `vMAJOR.MINOR.PATCH`, optionally followed by `-alpha.N`,
 
 ## Unreleased
 
+### Fixed
+
+- Keep soundboard header buttons, search, and filters inside narrow native
+  Options panels; place Stop audio and Changes together above the sound list.
+
 ## [0.1.0-beta.1] - 2026-12-04
 
 ### Added
