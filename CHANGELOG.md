@@ -6,6 +6,11 @@ Release tags use `vMAJOR.MINOR.PATCH`, optionally followed by `-alpha.N`,
 
 ## Unreleased
 
+### Removed
+
+- Temporary sound-removal checkboxes, marked-only filter, and review text.
+  Sounds, assignments, saved marks, and playback remain unchanged.
+
 ### Fixed
 
 - Keep soundboard header buttons, search, and filters inside narrow native

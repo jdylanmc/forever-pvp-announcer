@@ -44,13 +44,6 @@ into one sound. A map override identical to the general entry sound uses the
 fallback instead. If another legacy sound was used for two distinct events, a
 chat warning identifies the retained and omitted assignments; resolve it on the board.
 
-**Temporary removal review:** each row has a Remove later checkbox. It only
-flags the sound: the event assignment, playback, preview, and audio file remain
-unchanged. Marked only filters the board to those clips. Marks persist in
-`ForeverPvPAnnouncerDB.options.removalMarks` across `/reload`. After marking,
-reload and tell the assistant to read the saved marks and remove those files.
-No automatic deletion occurs.
-
 ## Default voice mappings
 
 The original default filenames now contain operator-supplied recordings, not

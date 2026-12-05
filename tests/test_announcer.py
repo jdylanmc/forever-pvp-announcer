@@ -796,18 +796,38 @@ class AnnouncerTest(unittest.TestCase):
             assert(mock.row("whos-next.mp3").point[3] < header.point[3])
         """)
 
-    def test_removal_checkbox_only_flags_and_marked_filter_keeps_preview_available(self):
+    def test_soundboard_has_no_removal_controls_and_preserves_saved_marks(self):
+        self.run_lua("""
+            addon.MarkSound("tauren.mp3", true)
+            addon.MarkSound("whos-next.mp3", true)
+        """)
+        self.start_runtime(self.saved_state())
         self.run_lua("""
             SlashCmdList.FOREVERPVPANNOUNCER("")
+            for _, frame in ipairs(mock.frames) do
+                if frame.kind == "CheckButton" then
+                    for _, child in ipairs(frame.children) do
+                        assert(child.text ~= "Remove later" and child.text ~= "Marked only")
+                    end
+                end
+            end
+            local assigned = 0
+            for _ in pairs(addon.db.options.assignments) do assigned = assigned + 1 end
+            mock.find("FontString", assigned .. " assigned / " .. (#addon.AllSounds() - assigned) .. " unused")
+            for _, voice in ipairs(addon.AllSounds()) do
+                assert(not mock.row(voice).hidden)
+                for _, child in ipairs(mock.row(voice).children) do
+                    assert(child.kind ~= "CheckButton")
+                end
+            end
             addon.Announce({ { key = "tauren" } })
-            local before = #mock.stopped
-            mock.row("tauren.mp3").mark:Click()
-            assert(addon.db.options.removalMarks["ball_taken.mp3"])
-            assert(addon.db.options.assignments["ball_taken.mp3"] == "tauren" and #mock.stopped == before)
-            mock.find("CheckButton", "Marked only"):Click()
-            assert(not mock.row("tauren.mp3").hidden and mock.row("whos-next.mp3").hidden)
-            mock.rowButton("tauren.mp3", "Preview"):Click()
-            assert(#mock.played == 2)
+            mock.advance(1)
+            mock.rowButton("whos-next.mp3", "Preview"):Click()
+            local o = addon.db.options
+            assert(o.removalMarks["ball_taken.mp3"] and o.removalMarks["whos-next.mp3"])
+            assert(o.assignments["ball_taken.mp3"] == "tauren" and not o.assignments["whos-next.mp3"])
+            assert(#mock.played == 2 and mock.played[1].path:find("ball_taken.mp3", 1, true)
+                and mock.played[2].path:find("whos-next.mp3", 1, true))
         """)
 
     def test_soundboard_search_filters_without_changing_assignments(self):
