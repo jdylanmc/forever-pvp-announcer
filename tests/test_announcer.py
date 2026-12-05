@@ -624,6 +624,28 @@ class AnnouncerTest(unittest.TestCase):
             assert(scroll.scrollChild.scale == 1)
         """)
 
+    def test_header_controls_fit_native_canvas_without_overlapping_title(self):
+        self.run_lua("""
+            addon.OpenSettings()
+            local stop = mock.find("Button", "Stop audio")
+            local changes = mock.find("Button", "Changes")
+            local title = mock.find("FontString", "PvP Soundboard")
+            for _, width in ipairs({ 520, 600, 800, 1000 }) do
+                addon.settings:SetWidth(width)
+                if addon.settings.scripts.OnSizeChanged then
+                    addon.settings.scripts.OnSizeChanged(addon.settings)
+                end
+                for _, button in ipairs({ stop, changes, mock.find("Button", "Advanced") }) do
+                    local scale = button.parent.scale or 1
+                    assert((button.point[2] + button:GetWidth()) * scale <= width,
+                        "Header button exceeds native canvas: " .. button:GetText())
+                end
+            end
+            assert(title.point[2] + title:GetWidth() <= stop.point[2])
+            assert(stop.point[2] + stop:GetWidth() <= changes.point[2])
+            assert(stop.point[3] == changes.point[3])
+        """)
+
     def test_removed_audio_selections_are_repaired_without_resetting_preferences(self):
         self.run_lua("""
             local o = addon.db.options
