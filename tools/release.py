@@ -36,14 +36,38 @@ def upload_config(environ):
         raise ValueError("Set the CF_PROJECT_ID repository variable to the CurseForge project ID")
     if not token:
         raise ValueError("Set the CF_API_TOKEN repository secret")
-    if not re.fullmatch(r"[1-9]\d*(?:,[1-9]\d*)*", raw_versions):
-        raise ValueError("Set CF_GAME_VERSION_IDS to comma-separated Forever game-version IDs")
-    return project, token, [int(value) for value in raw_versions.split(",")]
+    if raw_versions and not re.fullmatch(r"[1-9]\d*(?:,[1-9]\d*)*", raw_versions):
+        raise ValueError("CF_GAME_VERSION_IDS must contain comma-separated Forever game-version IDs")
+    return project, token, [int(value) for value in raw_versions.split(",")] if raw_versions else []
+
+
+def resolve_game_versions(token, toc):
+    match = re.search(r"^## Interface:\s*(\d+)\s*$", toc, re.MULTILINE)
+    if not match:
+        raise ValueError("Expected one numeric Interface in the TOC")
+    interface = int(match.group(1))
+    name = f"{interface // 10000}.{interface // 100 % 100}.{interface % 100}"
+    request = urllib.request.Request(
+        "https://wow.curseforge.com/api/game/versions", headers={"X-Api-Token": token},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        versions = json.load(response)
+    if not isinstance(versions, list):
+        raise ValueError("CurseForge returned an invalid game-version list")
+    matches = [item for item in versions if isinstance(item, dict) and item.get("name") == name]
+    if len(matches) != 1 or type(matches[0].get("id")) is not int or matches[0]["id"] <= 0:
+        raise ValueError(
+            f"Cannot uniquely resolve CurseForge version {name}; "
+            "verify Forever support and configure CF_GAME_VERSION_IDS explicitly"
+        )
+    return [matches[0]["id"]]
 
 
 def upload(tag, archive, changelog, environ):
     version, kind, notes = release_info(tag, changelog)
     project, token, game_versions = upload_config(environ)
+    if not game_versions:
+        game_versions = resolve_game_versions(token, (ROOT / "ForeverPvPAnnouncer.toc").read_text())
     metadata = json.dumps({
         "changelog": notes, "changelogType": "markdown",
         "displayName": f"Forever PvP Announcer {version}",
@@ -71,9 +95,17 @@ def upload(tag, archive, changelog, environ):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("prepare", "upload"))
-    parser.add_argument("tag")
+    parser.add_argument("command", choices=("prepare", "upload", "check"))
+    parser.add_argument("tag", nargs="?")
     args = parser.parse_args()
+    if args.command == "check":
+        project, token, versions = upload_config(os.environ)
+        if not versions:
+            versions = resolve_game_versions(token, (ROOT / "ForeverPvPAnnouncer.toc").read_text())
+        print(f"Configured project: {project}; game-version IDs: {versions}. No file uploaded.")
+        return
+    if not args.tag:
+        parser.error("prepare and upload require a release tag")
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     version, kind, notes = release_info(args.tag, changelog)
     if args.command == "prepare":

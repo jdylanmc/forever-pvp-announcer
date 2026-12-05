@@ -61,9 +61,29 @@ class ReleaseTest(unittest.TestCase):
             release.release_info("v1.2.3", "## [1.2.3] - 2026-12-04\n\n")
         valid = {"CF_PROJECT_ID": "123", "CF_API_TOKEN": "test-token",
                  "CF_GAME_VERSION_IDS": "456,789"}
-        for key in valid:
+        for key in ("CF_PROJECT_ID", "CF_API_TOKEN"):
             with self.assertRaises(ValueError):
                 release.upload_config({name: value for name, value in valid.items() if name != key})
+        with self.assertRaises(ValueError):
+            release.upload_config(dict(valid, CF_GAME_VERSION_IDS="456,invalid"))
+        self.assertEqual(release.upload_config(dict(valid, CF_GAME_VERSION_IDS=""))[2], [])
+
+    def test_resolves_exact_client_version_and_rejects_missing_or_ambiguous_matches(self):
+        for versions, expected in (
+            ([{"name": "1.60.1", "id": 123}, {"name": "1.15.9", "id": 456}], [123]),
+            ([{"name": "1.15.9", "id": 456}], None),
+            ([{"name": "1.60.1", "id": 123}, {"name": "1.60.1", "id": 789}], None),
+            ([{"name": "1.60.1", "id": "invalid"}], None),
+        ):
+            with self.subTest(versions=versions):
+                with patch.object(release.urllib.request, "urlopen") as opener:
+                    opener.return_value.__enter__.return_value.read.return_value = json.dumps(versions).encode()
+                    if expected:
+                        self.assertEqual(release.resolve_game_versions("test-token", "## Interface: 16001\n"),
+                                         expected)
+                    else:
+                        with self.assertRaises(ValueError):
+                            release.resolve_game_versions("test-token", "## Interface: 16001\n")
 
     def test_upload_sends_archive_and_explicit_version_metadata(self):
         config = {"CF_PROJECT_ID": "123", "CF_API_TOKEN": "test-token",

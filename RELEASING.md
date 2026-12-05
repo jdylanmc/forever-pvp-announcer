@@ -11,13 +11,17 @@ In the GitHub repository Settings > Secrets and variables > Actions, configure:
 | Kind | Name | Value |
 | --- | --- | --- |
 | Variable | `CF_PROJECT_ID` | Numeric CurseForge project ID |
-| Variable | `CF_GAME_VERSION_IDS` | Comma-separated numeric IDs for the supported Forever game versions |
+| Variable (optional) | `CF_GAME_VERSION_IDS` | Explicit comma-separated Forever version IDs, overriding automatic lookup |
 | Secret | `CF_API_TOKEN` | Token from the [author token page](https://authors.curseforge.com/#/settings/api-tokens) |
 
-Use the authenticated GET `https://wow.curseforge.com/api/game/versions` endpoint
-to resolve the current Forever version IDs. Do not substitute a Classic or
-Retail version with similar numbering. Recheck the supported client interface
-before each release. The current addon targets interface `16001`.
+Run the **Check CurseForge configuration** workflow after saving the token.
+It makes a read-only authenticated request to
+`https://wow.curseforge.com/api/game/versions` and resolves the exact version
+corresponding to the TOC interface. Missing or ambiguous matches fail explicitly;
+use `CF_GAME_VERSION_IDS` only after verifying the correct Forever IDs.
+This check does not upload a file or verify project ownership/upload permission.
+Recheck the supported client interface before each release. The current addon
+targets interface `16001`.
 
 The [CurseForge upload contract](https://support.curseforge.com/en/support/solutions/articles/9000197321-curseforge-api)
 documents the token header, version IDs, multipart upload, and returned file ID.

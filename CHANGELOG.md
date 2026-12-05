@@ -13,7 +13,7 @@ Release tags use `vMAJOR.MINOR.PATCH`, optionally followed by `-alpha.N`,
 - Native Options soundboard with previews, one event per sound, rotating event
   selections, assigned/unused groups, search, and temporary removal marks.
 - Changelog inside Options and automated tests, packaging, and tag-triggered
-  CurseForge release preparation.
+  CurseForge release preparation with a read-only configuration check.
 - Fantasy announcer microphone project icon.
 
 ### Removed
